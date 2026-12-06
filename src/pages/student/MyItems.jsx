@@ -103,20 +103,18 @@ export default function MyItems() {
         </button>
       </div>
 
-      <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-3">
+      <div className="mt-5 grid grid-cols-3 gap-2 sm:gap-4">
         {[
-          ['Active reports', myReports.filter((r) => r.status !== 'returned' && r.status !== 'archived').length, '▦'],
-          ['Pending claims', pendingClaims.length, '◷'],
-          ['Items reunited', reunited, '🤝'],
-        ].map(([l, v, i]) => (
-          <div key={l} className="rounded-2xl border border-line bg-white p-4">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary-50 text-primary-600">{i}</span>
-            <p className="mt-3 text-2xl font-extrabold text-ink">{v}</p>
-            <p className="text-[11px] text-muted">{l}</p>
+          ['Active reports', myReports.filter((r) => r.status !== 'returned' && r.status !== 'archived').length],
+          ['Pending claims', pendingClaims.length],
+          ['Items reunited', reunited],
+        ].map(([l, v]) => (
+          <div key={l} className="rounded-xl border border-line bg-white p-3 sm:rounded-2xl sm:p-4">
+            <p className="text-xl font-extrabold text-ink sm:text-2xl">{v}</p>
+            <p className="mt-0.5 text-[10px] leading-tight text-muted sm:text-[11px]">{l}</p>
           </div>
         ))}
       </div>
-
       {tab === 'reports' && (
         <div className="mt-5 space-y-4">
           {myReports.length === 0 ? (

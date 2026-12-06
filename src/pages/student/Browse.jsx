@@ -15,6 +15,7 @@ export default function Browse() {
   const [type, setType] = useState('all')
   const [category, setCategory] = useState('all')
   const [status, setStatus] = useState('all')
+  const [sort, setSort] = useState('newest')
   const [selected, setSelected] = useState(null)
 
   const visible = useMemo(
@@ -31,8 +32,12 @@ export default function Browse() {
           const k = keyword.toLowerCase()
           return [i.name, i.description, i.location, i.category].join(' ').toLowerCase().includes(k)
         })
-        .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)),
-    [items, keyword, type, category, status],
+        .sort((a, b) =>
+          sort === 'oldest'
+            ? new Date(a.createdAt) - new Date(b.createdAt)
+            : new Date(b.createdAt) - new Date(a.createdAt),
+        ),
+    [items, keyword, type, category, status, sort],
   )
 
   return (
@@ -53,20 +58,20 @@ export default function Browse() {
         <p className="min-w-0 flex-1">For your privacy, identifying details may be withheld from public listings. Campus Safety reviews every claim.</p>
       </div>
 
-      <div className="mt-6 flex flex-wrap items-center gap-2.5">
-        <label className="flex h-[42px] min-w-[200px] flex-1 items-center gap-2.5 rounded-[10px] border border-line bg-white px-3.5">
+      <div className="mt-6 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center sm:gap-2.5">
+        <label className="col-span-2 flex h-[42px] min-w-0 items-center gap-2.5 rounded-[10px] border border-line bg-white px-3.5 sm:min-w-[200px] sm:flex-1">
           <Search size={16} className="shrink-0 text-[#93A0AD]" />
           <input
             value={keyword}
             onChange={(e) => setKeyword(e.target.value)}
-            className="w-full bg-transparent text-[14px] outline-none placeholder:text-[#93A0AD]"
+            className="w-full min-w-0 bg-transparent text-[14px] outline-none placeholder:text-[#93A0AD]"
             placeholder="Search items, locations or descriptions"
           />
         </label>
         <select
           value={type}
           onChange={(e) => setType(e.target.value)}
-          className="h-[42px] rounded-[10px] border border-line bg-white px-3 text-[12px] font-semibold text-ink outline-none"
+          className="h-[42px] w-full min-w-0 rounded-[10px] border border-line bg-white px-3 text-[12px] font-semibold text-ink outline-none sm:w-auto"
         >
           <option value="all">Lost &amp; found</option>
           <option value="lost">Lost</option>
@@ -75,7 +80,7 @@ export default function Browse() {
         <select
           value={category}
           onChange={(e) => setCategory(e.target.value)}
-          className="h-[42px] rounded-[10px] border border-line bg-white px-3 text-[12px] font-semibold text-ink outline-none"
+          className="h-[42px] w-full min-w-0 rounded-[10px] border border-line bg-white px-3 text-[12px] font-semibold text-ink outline-none sm:w-auto"
         >
           <option value="all">All categories</option>
           {CATEGORIES.map((c) => (
@@ -85,7 +90,7 @@ export default function Browse() {
         <select
           value={status}
           onChange={(e) => setStatus(e.target.value)}
-          className="h-[42px] rounded-[10px] border border-line bg-white px-3 text-[12px] font-semibold text-ink outline-none"
+          className="col-span-2 h-[42px] w-full min-w-0 rounded-[10px] border border-line bg-white px-3 text-[12px] font-semibold text-ink outline-none sm:col-span-1 sm:w-auto"
         >
           <option value="all">All statuses</option>
           <option value="pending">Pending</option>
@@ -96,38 +101,47 @@ export default function Browse() {
         </select>
       </div>
 
-      <div className="mt-6 flex items-center justify-between text-[14px]">
+      <div className="mt-6 flex flex-col gap-2 text-[14px] sm:flex-row sm:items-center sm:justify-between">
         <p className="font-bold text-ink">{visible.length} active report{visible.length === 1 ? '' : 's'}</p>
-        <p className="text-[12px] text-muted">Sort: <span className="font-bold text-ink">Newest first ⌄</span></p>
+        <label className="flex items-center gap-2 text-[12px] text-muted">
+          <span>Sort:</span>
+          <select
+            value={sort}
+            onChange={(e) => setSort(e.target.value)}
+            className="rounded-lg border border-line bg-white px-2.5 py-1.5 text-[12px] font-semibold text-ink outline-none"
+          >
+            <option value="newest">Newest first</option>
+            <option value="oldest">Oldest first</option>
+          </select>
+        </label>
       </div>
-
       {visible.length === 0 ? (
         <div className="mt-4">
           <EmptyState title="No matching items" hint="Try changing your filters or search keyword." />
         </div>
       ) : (
-        <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-3">
           {visible.map((it) => (
             <div key={it.id} className="overflow-hidden rounded-[14px] border border-line bg-white">
-              <div className="relative h-[124px] bg-gradient-to-br from-slate-200 to-slate-300">
+              <div className="relative h-[96px] bg-gradient-to-br from-slate-200 to-slate-300 sm:h-[124px]">
                 {photoForViewer(it, 'student') && (
                   <img src={photoForViewer(it, 'student')} alt={it.name} className="h-full w-full object-cover" />
                 )}
-                <span className={`absolute left-3 top-3 flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold uppercase ${it.type === 'found' ? 'bg-ok-50 text-ok-600' : 'bg-warn-50 text-warn-600'}`}>
+                <span className={`absolute left-2.5 top-2.5 flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase sm:left-3 sm:top-3 sm:px-2.5 sm:py-1 sm:text-[11px] ${it.type === 'found' ? 'bg-ok-50 text-ok-600' : 'bg-warn-50 text-warn-600'}`}>
                   <span className={`h-1.5 w-1.5 rounded-full ${it.type === 'found' ? 'bg-ok-600' : 'bg-warn-600'}`} /> {it.type === 'found' ? 'Found' : 'Lost'}
                 </span>
               </div>
-              <div className="flex flex-col gap-2.5 p-4">
+              <div className="flex flex-col gap-2 p-3 sm:gap-2.5 sm:p-4">
                 <div className="flex items-start justify-between gap-2">
-                  <h3 className="min-w-0 text-[16px] font-semibold text-ink">{it.name}</h3>
-                  <span className="shrink-0 rounded-full bg-slate-100 px-2 py-1 text-[11px] font-bold uppercase text-muted">{it.category}</span>
+                  <h3 className="min-w-0 text-[14px] font-semibold text-ink sm:text-[16px]">{it.name}</h3>
+                  <span className="shrink-0 rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold uppercase text-muted sm:py-1 sm:text-[11px]">{it.category}</span>
                 </div>
-                <div className="flex flex-col gap-1.5 text-[11px] text-muted">
-                  <span className="flex items-center gap-1.5"><MapPin size={13} className="shrink-0" /> {it.location}</span>
-                  <span className="flex items-center gap-1.5"><Calendar size={13} className="shrink-0" /> {timeAgo(it.createdAt)}</span>
+                <div className="flex flex-col gap-1 text-[11px] text-muted sm:gap-1.5">
+                  <span className="flex items-center gap-1.5"><MapPin size={12} className="shrink-0" /> <span className="truncate">{it.location}</span></span>
+                  <span className="flex items-center gap-1.5"><Calendar size={12} className="shrink-0" /> {timeAgo(it.createdAt)}</span>
                   {it.ref && <span className="font-bold text-muted">{it.ref}</span>}
                 </div>
-                <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center justify-between gap-2 pt-0.5">
                   <StatusBadge status={it.status} />
                   <button
                     type="button"
@@ -199,30 +213,32 @@ function ItemDetailModal({ item, onClose }) {
 
   return (
     <Modal open onClose={onClose} title={item.name} wide>
-      <div className="space-y-4">
-        <div className="flex flex-col gap-4 sm:flex-row">
-          <div className="h-56 w-full shrink-0 overflow-hidden rounded-xl bg-gradient-to-br from-slate-200 to-slate-300 sm:w-64">
+      <div className="space-y-2 sm:space-y-3">
+        <div className="flex gap-3 sm:gap-4">
+          <div className="h-24 w-24 shrink-0 overflow-hidden rounded-xl bg-gradient-to-br from-slate-200 to-slate-300 sm:h-44 sm:w-52">
             {photoForViewer(item, 'student') ? (
               <img src={photoForViewer(item, 'student')} alt={item.name} className="h-full w-full object-cover" />
             ) : (
-              <div className="flex h-full w-full items-center justify-center text-4xl font-black text-white/70">
+              <div className="flex h-full w-full items-center justify-center text-2xl font-black text-white/70 sm:text-4xl">
                 {item.name.charAt(0).toUpperCase()}
               </div>
             )}
           </div>
-          <div className="min-w-0 flex-1 space-y-2.5 text-sm">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className={`rounded-full px-3 py-0.5 text-xs font-bold uppercase tracking-wide text-white ${item.type === 'found' ? 'bg-emerald-500' : 'bg-red-500'}`}>
+          <div className="min-w-0 flex-1 space-y-1 text-[12px] sm:space-y-2 sm:text-sm">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white sm:px-2.5 sm:text-[11px] ${item.type === 'found' ? 'bg-emerald-500' : 'bg-red-500'}`}>
                 {item.type}
               </span>
               <StatusBadge status={item.status} />
             </div>
-            <h3 className="text-lg font-bold text-ink">{item.name}</h3>
-            <p className="text-xs font-medium text-muted">{item.category}</p>
-            <div className="flex items-center gap-1.5 text-muted"><MapPin size={14} /> {item.location}</div>
-            <div className="flex items-center gap-1.5 text-muted"><Calendar size={14} /> Reported {formatDateTime(item.createdAt)}</div>
-            {item.ref && <p className="text-[11px] font-bold text-muted">Reference: {item.ref}</p>}
-            <p className="rounded-xl bg-slate-50 px-3 py-2 text-muted">{item.description}</p>
+            <h3 className="text-[14px] font-bold leading-snug text-ink sm:text-base">{item.name}</h3>
+            <p className="text-[11px] font-medium text-muted">{item.category}</p>
+            <div className="flex items-center gap-1.5 text-muted"><MapPin size={12} /> <span className="truncate">{item.location}</span></div>
+            <div className="flex items-center gap-1.5 text-muted"><Calendar size={12} /> <span className="truncate">{formatDateTime(item.createdAt)}</span></div>
+            {item.ref && <p className="text-[10px] font-bold text-muted sm:text-[11px]">Ref: {item.ref}</p>}
+          </div>
+        </div>
+        <p className="rounded-lg bg-slate-50 px-2.5 py-2 text-[12px] leading-relaxed text-muted sm:px-3 sm:text-sm">{item.description}</p>
             {item.type === 'found' && (
               <p className="text-[11px] text-muted">🔒 Some identifying details are withheld for verification.</p>
             )}
@@ -242,8 +258,6 @@ function ItemDetailModal({ item, onClose }) {
                 }}
               />
             )}
-          </div>
-        </div>
 
         {item.type === 'found' && (
           <div className="border-t border-slate-100 pt-4">

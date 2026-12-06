@@ -8,14 +8,14 @@ export default function Modal({ open, onClose, title, children, wide }) {
       onClick={onClose}
     >
       <div
-        className={`max-h-[92svh] w-full overflow-y-auto rounded-t-2xl bg-white shadow-2xl sm:rounded-2xl ${
-          wide ? 'sm:max-w-2xl' : 'sm:max-w-md'
+        className={`max-h-[82svh] w-full overflow-y-auto rounded-t-2xl bg-white shadow-2xl sm:max-h-[88svh] sm:rounded-2xl ${
+          wide ? 'sm:max-w-lg' : 'sm:max-w-md'
         }`}
         onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"
       >
-        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-slate-100 bg-white/95 px-5 py-4 backdrop-blur">
+        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-slate-100 bg-white/95 px-4 py-3 backdrop-blur sm:px-5 sm:py-4">
           <h3 className="text-base font-semibold text-slate-900">{title}</h3>
           <button
             type="button"
@@ -26,7 +26,7 @@ export default function Modal({ open, onClose, title, children, wide }) {
             <X size={18} />
           </button>
         </div>
-        <div className="px-5 py-4">{children}</div>
+        <div className="px-4 py-3 sm:px-5 sm:py-4">{children}</div>
       </div>
     </div>
   )
