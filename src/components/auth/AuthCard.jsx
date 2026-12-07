@@ -89,7 +89,7 @@ export default function AuthCard() {
     const res = login(signin.email, signin.password)
     if (!res.ok) return setSigninError(res.error)
     push('Signed in successfully.', 'success')
-    navigate(res.user?.role === 'admin' ? '/app/admin' : '/app/student/browse', { replace: true })
+    navigate(res.user?.role === 'admin' ? '/app/admin' : '/app/student', { replace: true })
   }
 
   function submitRegister(e) {
@@ -98,7 +98,7 @@ export default function AuthCard() {
     const res = register(reg)
     if (!res.ok) return setRegError(res.error)
     push('Account created. Welcome to Back2You!', 'success')
-    navigate('/app/student/browse', { replace: true })
+    navigate('/app/student', { replace: true })
   }
 
   return (

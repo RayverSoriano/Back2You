@@ -1,23 +1,34 @@
 import { useMemo, useState } from 'react'
+import { CheckCircle2, Handshake, Search, ShieldAlert, ShieldCheck } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
 import { useData } from '../../context/DataContext'
 import { useToast } from '../../context/ToastContext'
 import { formatDateTime, timeAgo } from '../../utils/helpers'
-import StatusBadge from '../../components/common/StatusBadge'
 import Modal from '../../components/common/Modal'
-import EmptyState from '../../components/common/EmptyState'
+import {
+  AdminThumb,
+  Button,
+  Card,
+  PageHeader,
+  StatusPill,
+} from '../../components/admin/AdminUI'
 
 export default function ReleaseDesk() {
   const { items, claims, users, isFlagged } = useData()
   const { push } = useToast()
   const [code, setCode] = useState('')
-  const [releasing, setReleasing] = useState(null)
+  const [selected, setSelected] = useState(null)
+  const [confirming, setConfirming] = useState(false)
 
   const ready = useMemo(
     () =>
       claims
         .filter((c) => c.status === 'approved')
-        .map((c) => ({ claim: c, item: items.find((i) => i.id === c.itemId), claimant: users.find((u) => u.id === c.claimantId) }))
+        .map((c) => ({
+          claim: c,
+          item: items.find((i) => i.id === c.itemId),
+          claimant: users.find((u) => u.id === c.claimantId),
+        }))
         .filter((r) => r.item && r.claimant)
         .sort((a, b) => new Date(b.claim.processedAt) - new Date(a.claim.processedAt)),
     [claims, items, users],
@@ -25,80 +36,147 @@ export default function ReleaseDesk() {
 
   function findRelease() {
     const q = code.trim().toLowerCase()
-    const hit = ready.find((r) => r.claim.id.toLowerCase().includes(q) || String(r.item.id).includes(q) || r.item.name.toLowerCase().includes(q) || (r.item.ref || '').toLowerCase().includes(q))
-    if (hit) setReleasing(hit)
+    if (!q) return
+    const hit = ready.find(
+      (r) =>
+        r.claim.id.toLowerCase().includes(q) ||
+        String(r.item.id).includes(q) ||
+        r.item.name.toLowerCase().includes(q) ||
+        (r.item.ref || '').toLowerCase().includes(q),
+    )
+    if (hit) setSelected(hit)
     else push('No matching approved release found.', 'error')
   }
 
   return (
-    <div>
-      <p className="text-[11px] font-extrabold uppercase tracking-wide text-primary-600">Physical Handover</p>
-      <h1 className="mt-1.5 text-[26px] leading-8 text-ink sm:text-[30px] sm:leading-9">Release desk</h1>
-      <p className="mt-1.5 text-[14px] text-muted">Verify the approved claimant, document condition, and close the custody trail.</p>
+    <div className="space-y-5">
+      <PageHeader
+        title="Release Desk"
+        subtitle="Verify the approved claimant, document condition, and close the custody trail."
+      >
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-[10px] font-semibold text-emerald-600">
+          <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" /> Desk open · 8:00 AM–6:00 PM
+        </span>
+      </PageHeader>
 
-      <div className="mt-5 rounded-2xl bg-navy-900 p-5">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="text-[11px] font-bold text-slate-300">Find a release<br /><span className="text-[10px] font-normal text-slate-400">Search by claim ID, item ID or name</span></p>
-          <span className="rounded-full bg-ok-50/10 px-2 py-0.5 text-[10px] font-bold text-ok-600">● DESK OPEN <span className="text-slate-400">8:00 AM–6:00 PM</span></span>
+      <Card className="border-primary-100 bg-gradient-to-br from-primary-50/70 via-white to-white">
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
+          <div className="min-w-0 lg:w-64">
+            <p className="text-[11.5px] font-bold text-ink">Find a release</p>
+            <p className="text-[10px] text-muted">Search by claim ID, item ID or name</p>
+          </div>
+          <div className="flex flex-1 flex-col gap-2 sm:flex-row">
+            <label className="flex h-[42px] flex-1 items-center gap-2.5 rounded-xl border border-line bg-white px-3.5">
+              <Search size={15} className="shrink-0 text-slate-400" />
+              <input
+                value={code}
+                onChange={(e) => setCode(e.target.value)}
+                onKeyDown={(e) => e.key === 'Enter' && findRelease()}
+                placeholder="e.g. claim-390"
+                className="w-full min-w-0 bg-transparent text-[12px] text-ink outline-none placeholder:text-slate-400"
+              />
+            </label>
+            <Button onClick={findRelease} icon={Search}>
+              Find release
+            </Button>
+          </div>
         </div>
-        <div className="mt-4 flex flex-wrap gap-2.5">
-          <input value={code} onChange={(e) => setCode(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && findRelease()} placeholder="e.g. claim-390" className="h-[42px] min-w-[160px] flex-1 rounded-[10px] bg-white px-4 text-[13px] font-semibold text-ink outline-none" />
-          <button onClick={findRelease} className="rounded-[10px] bg-warn-600 px-5 py-2.5 text-[12px] font-bold text-white">🔍 Find release</button>
-        </div>
-      </div>
+      </Card>
 
       {ready.length === 0 ? (
-        <div className="mt-5"><EmptyState title="Nothing to release yet" hint="When a claim is approved it appears here." /></div>
+        <div className="flex flex-col items-center gap-1.5 rounded-2xl border border-dashed border-line bg-white px-6 py-14 text-center">
+          <Handshake className="h-9 w-9 text-slate-300" />
+          <p className="text-[13px] font-semibold text-ink">Nothing to release yet</p>
+          <p className="text-[11px] text-muted">When a claim is approved it appears here.</p>
+        </div>
       ) : (
-        <div className="mt-5 grid grid-cols-1 items-start gap-6 xl:grid-cols-[320px_1fr]">
-          <div className="rounded-2xl border border-line bg-white">
+        <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[320px_1fr]">
+          <Card padded={false}>
             <div className="flex items-center justify-between p-4">
-              <p className="text-[13px] font-bold text-ink">Ready for pickup<br /><span className="text-[10px] font-normal text-muted">{ready.length} approved claim(s)</span></p>
-              <span className="shrink-0 rounded-full bg-primary-50 px-2 py-0.5 text-[10px] font-bold text-primary-600">PICKUP</span>
+              <div>
+                <p className="text-[12.5px] font-bold text-ink">Ready for pickup</p>
+                <p className="text-[10px] text-muted">{ready.length} approved claim(s)</p>
+              </div>
+              <span className="rounded-full bg-primary-50 px-2 py-0.5 text-[9.5px] font-bold text-primary-600">
+                PICKUP
+              </span>
             </div>
-            {ready.map((r) => (
-              <button key={r.claim.id} onClick={() => setReleasing(r)} className={`flex w-full items-center justify-between gap-3 border-t border-slate-50 p-4 text-left hover:bg-primary-50/40 ${releasing?.claim.id === r.claim.id ? 'bg-primary-50/60' : ''}`}>
-                <div className="min-w-0">
-                  <p className="truncate text-[12px] font-semibold text-ink">{r.item.name}</p>
-                  <p className="text-[10px] text-muted">{r.claimant.name}</p>
-                  <p className="text-[10px] text-muted">◷ approved {timeAgo(r.claim.processedAt)}</p>
-                </div>
-                <span className="shrink-0 rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-muted">{r.claim.id}</span>
-              </button>
-            ))}
-          </div>
+            <ul className="divide-y divide-line">
+              {ready.map((r) => (
+                <li key={r.claim.id}>
+                  <button
+                    type="button"
+                    onClick={() => setSelected(r)}
+                    className={`flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition hover:bg-primary-50/40 ${
+                      selected?.claim.id === r.claim.id ? 'bg-primary-50/60' : ''
+                    }`}
+                  >
+                    <div className="min-w-0">
+                      <p className="truncate text-[11.5px] font-semibold text-ink">{r.item.name}</p>
+                      <p className="truncate text-[10px] text-muted">{r.claimant.name}</p>
+                      <p className="text-[9.5px] text-muted">Approved {timeAgo(r.claim.processedAt)}</p>
+                    </div>
+                    <span className="shrink-0 rounded-full bg-slate-100 px-2 py-0.5 text-[9px] font-semibold text-muted">
+                      {r.claim.id}
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </Card>
 
           <div>
-            {releasing ? (
-              <div className="rounded-2xl border border-line bg-white p-5">
-                {isFlagged(releasing.claimant.id) && (
-                  <div className="mb-3 rounded-xl bg-danger-50 px-3 py-2 text-xs font-medium text-danger-600">⚠ This claimant is flagged as a false claimant.</div>
+            {selected ? (
+              <Card>
+                {isFlagged(selected.claimant.id) && (
+                  <div className="mb-3 flex items-start gap-2 rounded-xl bg-danger-50 px-3 py-2 text-[11px] font-medium text-danger-600">
+                    <ShieldAlert size={14} className="mt-0.5 shrink-0" />
+                    This claimant is flagged as a false claimant. Verify identity carefully.
+                  </div>
                 )}
+
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="text-[11px] font-extrabold uppercase tracking-wide text-primary-600">Release {releasing.claim.id}</p>
-                  <StatusBadge status={releasing.item.status} />
+                  <p className="text-[9.5px] font-bold uppercase tracking-[0.1em] text-primary-600">
+                    Release {selected.claim.id}
+                  </p>
+                  <StatusPill status={selected.item.status} />
                 </div>
-                <h2 className="mt-1 text-[17px] font-semibold text-ink">{releasing.item.name}</h2>
+                <h2 className="mt-1 text-[17px] font-bold tracking-[-0.01em] text-ink">{selected.item.name}</h2>
+
                 <div className="mt-3 flex flex-col gap-4 sm:flex-row">
-                  <div className="h-20 w-24 shrink-0 overflow-hidden rounded-lg bg-gradient-to-br from-slate-200 to-slate-300">
-                    {releasing.item.photo && <img src={releasing.item.photo} alt="" className="h-full w-full object-cover" />}
-                  </div>
-                  <div className="text-[11px] text-muted">
-                    <p>▦ {releasing.item.category} · {releasing.item.location}</p>
-                    <p>📍 Reported by {users.find((u) => u.id === releasing.item.reportedBy)?.name || 'Unknown'}</p>
-                    <p>▦ Held since {formatDateTime(releasing.item.createdAt)}</p>
+                  <AdminThumb item={selected.item} className="h-24 w-28 rounded-xl" />
+                  <div className="space-y-1 text-[11px] text-muted">
+                    <p>{selected.item.category} · {selected.item.location}</p>
+                    <p>Reported by {users.find((u) => u.id === selected.item.reportedBy)?.name || 'Unknown'}</p>
+                    <p>Held since {formatDateTime(selected.item.createdAt)}</p>
+                    <p className="font-medium text-primary-600">{selected.item.ref}</p>
                   </div>
                 </div>
-                <div className="mt-4 rounded-xl bg-ok-50 p-3">
-                  <p className="text-[11px] font-bold uppercase tracking-wide text-ok-600">Claimant</p>
-                  <p className="text-sm font-semibold text-ink">{releasing.claimant.name}</p>
-                  <p className="text-xs text-muted">{releasing.claimant.studentId} · {releasing.claimant.course} · {releasing.claimant.contact} · {releasing.claimant.email}</p>
-                  <p className="mt-1 text-xs text-muted">Proof: {releasing.claim.proof}</p>
+
+                <div className="mt-4 rounded-xl bg-emerald-50 p-3.5">
+                  <p className="text-[9.5px] font-bold uppercase tracking-wide text-emerald-600">Approved claimant</p>
+                  <p className="mt-0.5 text-[13px] font-semibold text-ink">{selected.claimant.name}</p>
+                  <p className="text-[10.5px] text-muted">
+                    {selected.claimant.studentId} · {selected.claimant.course}
+                  </p>
+                  <p className="text-[10.5px] text-muted">
+                    {selected.claimant.contact} · {selected.claimant.email}
+                  </p>
+                  <p className="mt-1.5 text-[10.5px] text-muted">
+                    <b className="text-ink">Proof:</b> {selected.claim.proof}
+                  </p>
                 </div>
-                <button onClick={() => setReleasing(releasing)} className="mt-4 w-full rounded-[10px] bg-warn-600 py-3 text-[12px] font-bold text-white">🛡 Confirm handover</button>
-              </div>
+
+                <Button
+                  className="mt-4 w-full"
+                  icon={ShieldCheck}
+                  onClick={() => setConfirming(true)}
+                >
+                  Confirm handover
+                </Button>
+              </Card>
             ) : (
-              <div className="flex h-full min-h-[200px] items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-white p-6 text-center text-[13px] text-muted">
+              <div className="flex h-full min-h-[220px] items-center justify-center rounded-2xl border border-dashed border-line bg-white p-6 text-center text-[12px] text-muted">
                 Select a ready release on the left to verify and complete the handover.
               </div>
             )}
@@ -106,10 +184,15 @@ export default function ReleaseDesk() {
         </div>
       )}
 
-      {releasing && (
-        <Modal open onClose={() => setReleasing(null)} title="Record release">
-          <ReleaseConfirm releasing={releasing} onClose={() => setReleasing(null)} onDone={() => setReleasing(null)} />
-        </Modal>
+      {confirming && selected && (
+        <ReleaseConfirm
+          releasing={selected}
+          onClose={() => setConfirming(false)}
+          onDone={() => {
+            setConfirming(false)
+            setSelected(null)
+          }}
+        />
       )}
     </div>
   )
@@ -124,32 +207,63 @@ function ReleaseConfirm({ releasing, onClose, onDone }) {
   const allChecked = checks.idVerified && checks.claimVerified && checks.itemMatches
 
   return (
-    <div className="space-y-4 text-sm text-muted">
-      <p>Confirm that <strong className="text-ink">{releasing.claimant.name}</strong> picked up <strong className="text-ink">{releasing.item.name}</strong> in person.</p>
-      <div className="space-y-2 rounded-xl bg-slate-50 p-3 text-xs">
-        <label className="flex items-center gap-2"><input type="checkbox" checked={checks.idVerified} onChange={(e) => setChecks((c) => ({ ...c, idVerified: e.target.checked }))} /> Student ID verified</label>
-        <label className="flex items-center gap-2"><input type="checkbox" checked={checks.claimVerified} onChange={(e) => setChecks((c) => ({ ...c, claimVerified: e.target.checked }))} /> Claim approved & reference matches ({releasing.claim.id})</label>
-        <label className="flex items-center gap-2"><input type="checkbox" checked={checks.itemMatches} onChange={(e) => setChecks((c) => ({ ...c, itemMatches: e.target.checked }))} /> Item matches the report ({releasing.item.ref || releasing.item.name})</label>
+    <Modal open onClose={onClose} title="Record release">
+      <div className="space-y-4 text-[12px] text-muted">
+        <p>
+          Confirm that <b className="text-ink">{releasing.claimant.name}</b> picked up{' '}
+          <b className="text-ink">{releasing.item.name}</b> in person.
+        </p>
+
+        <div className="space-y-2 rounded-xl bg-slate-50 p-3">
+          {[
+            ['idVerified', 'Student ID verified'],
+            ['claimVerified', `Claim approved & reference matches (${releasing.claim.id})`],
+            ['itemMatches', `Item matches the report (${releasing.item.ref || releasing.item.name})`],
+          ].map(([key, label]) => (
+            <label key={key} className="flex items-center gap-2">
+              <input
+                type="checkbox"
+                checked={checks[key]}
+                onChange={(e) => setChecks((c) => ({ ...c, [key]: e.target.checked }))}
+                className="h-3.5 w-3.5 rounded border-line accent-primary-600"
+              />
+              {label}
+            </label>
+          ))}
+        </div>
+
+        <label className="block">
+          <span className="mb-1 block text-[11px] font-semibold text-ink">Received by (name / student ID)</span>
+          <input
+            value={receivedBy}
+            onChange={(e) => setReceivedBy(e.target.value)}
+            placeholder={releasing.claimant.studentId}
+            className="w-full rounded-xl border border-line px-3.5 py-2.5 text-[12px] text-ink outline-none focus:border-primary-400"
+          />
+        </label>
+
+        <p className="text-[10.5px] text-muted">Released by: {user?.name}</p>
+
+        <div className="flex justify-end gap-2">
+          <Button variant="secondary" onClick={onClose}>
+            Cancel
+          </Button>
+          <Button
+            icon={CheckCircle2}
+            disabled={!allChecked}
+            onClick={() => {
+              releaseClaim(releasing.claim.id, user?.id, {
+                receivedBy: receivedBy.trim() || releasing.claimant.name,
+                checks,
+              })
+              push(`${releasing.claimant.name} recorded as claimant. Item returned.`, 'success')
+              onDone()
+            }}
+          >
+            Confirm handover
+          </Button>
+        </div>
       </div>
-      <label className="block">
-        <span className="mb-1 block text-xs font-semibold text-muted">Received by (name / student ID)</span>
-        <input value={receivedBy} onChange={(e) => setReceivedBy(e.target.value)} placeholder={releasing.claimant.studentId} className="w-full rounded-xl border border-line px-3.5 py-2.5 text-sm outline-none" />
-      </label>
-      <p className="text-[11px] text-muted">Released by: {user?.name}</p>
-      <div className="flex justify-end gap-2">
-        <button onClick={onClose} className="rounded-xl px-4 py-2 font-semibold text-muted hover:bg-slate-100">Cancel</button>
-        <button
-          disabled={!allChecked}
-          onClick={() => {
-            releaseClaim(releasing.claim.id, user?.id, { receivedBy: receivedBy.trim() || releasing.claimant.name, checks })
-            push(`${releasing.claimant.name} recorded as claimant. Item returned.`, 'success')
-            onDone()
-          }}
-          className={`rounded-xl px-4 py-2 font-semibold text-white ${allChecked ? 'bg-primary-600 hover:bg-primary-700' : 'bg-slate-300'}`}
-        >
-          📦 Confirm hand over
-        </button>
-      </div>
-    </div>
+    </Modal>
   )
 }

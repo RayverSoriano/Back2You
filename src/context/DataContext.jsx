@@ -8,6 +8,7 @@ import {
   seedNotifications,
   seedUsers,
   seedListingReports,
+  seedProblemReports,
 } from '../data/seedData'
 import { uid, notifyBrowser, refId, scoreMatch } from '../utils/helpers'
 
@@ -26,6 +27,28 @@ export function DataProvider({ children }) {
     'Back2You_listingReports',
     seedListingReports,
   )
+  const [problemReports, setProblemReports] = useLocalStorage(
+    'Back2You_problemReports',
+    seedProblemReports,
+  )
+  const [campus, setCampus] = useLocalStorage('Back2You_campus', {
+    name: 'Northbridge University',
+    term: 'Fall 2026',
+    banner: '',
+  })
+
+  function updateCampus(patch) {
+    setCampus((prev) => {
+      const name = String(patch.name ?? prev.name ?? '').trim()
+      const term = String(patch.term ?? prev.term ?? '').trim()
+      return {
+        ...prev,
+        ...patch,
+        name: name || 'Northbridge University',
+        term,
+      }
+    })
+  }
 
   const students = useMemo(() => users.filter((u) => u.role === 'student'), [users])
   const admins = useMemo(() => users.filter((u) => u.role === 'admin'), [users])
@@ -60,6 +83,10 @@ export function DataProvider({ children }) {
     setNotifications((prev) =>
       prev.map((n) => (n.userId === userId ? { ...n, read: true } : n)),
     )
+  }
+
+  function markRead(id) {
+    setNotifications((prev) => prev.map((n) => (n.id === id ? { ...n, read: true } : n)))
   }
 
   // ---------------------------------------------------------------- history
@@ -463,6 +490,65 @@ export function DataProvider({ children }) {
     setListingReports((prev) => prev.map((r) => (r.id === id ? { ...r, status: 'resolved' } : r)))
   }
 
+  // -------------------------------------------------------- support reports
+  function addProblemReport({ category, message, page }) {
+    const reporter = users.find((u) => u.id === session?.id)
+    const text = String(message || '').trim()
+    if (!reporter) return { ok: false, error: 'Sign in to report a problem.' }
+    if (!text) return { ok: false, error: 'Please describe the problem.' }
+
+    const now = new Date().toISOString()
+    const report = {
+      id: uid('pr'),
+      userId: reporter.id,
+      name: reporter.name,
+      email: reporter.email,
+      studentId: reporter.studentId || '',
+      category: category || 'Other',
+      message: text,
+      page: page || '',
+      status: 'open',
+      note: '',
+      createdAt: now,
+      updatedAt: now,
+      resolvedAt: null,
+      resolvedBy: null,
+    }
+    setProblemReports((prev) => [report, ...prev])
+    return { ok: true, report }
+  }
+
+  function updateProblemReport(id, patch, adminId) {
+    const report = problemReports.find((r) => r.id === id)
+    if (!report) return
+    const { status, note } = patch
+    const now = new Date().toISOString()
+
+    setProblemReports((prev) =>
+      prev.map((r) =>
+        r.id === id
+          ? {
+              ...r,
+              ...(status ? { status } : {}),
+              ...(note !== undefined ? { note } : {}),
+              updatedAt: now,
+              resolvedAt: status === 'resolved' ? now : status ? null : r.resolvedAt,
+              resolvedBy: status === 'resolved' ? adminId ?? null : status ? null : r.resolvedBy,
+            }
+          : r,
+      ),
+    )
+
+    if (status && status !== report.status) {
+      const labels = { open: 'open again', 'in-progress': 'in progress', resolved: 'resolved' }
+      pushNotifications([report.userId], {
+        title: 'Problem report updated',
+        body: `Your ${report.category.toLowerCase()} report is now ${labels[status] || status}.${note ? ` Admin note: ${note}` : ''}`,
+        type: status === 'resolved' ? 'success' : 'info',
+      })
+    }
+  }
+
   // ---------------------------------------------------------------- match
   function matchItems(lostId, foundId) {
     const lost = items.find((i) => i.id === lostId)
@@ -547,6 +633,11 @@ export function DataProvider({ children }) {
     users,
     notifs: notifications,
     listingReports,
+    problemReports,
+    campus,
+    updateCampus,
+    addProblemReport,
+    updateProblemReport,
     addItem,
     approveItem,
     confirmItemReceived,
@@ -576,6 +667,7 @@ export function DataProvider({ children }) {
     notifsFor,
     unreadCount,
     markAllRead,
+    markRead,
     resetDemo,
     resetAll,
   }

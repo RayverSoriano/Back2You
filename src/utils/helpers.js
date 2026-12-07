@@ -3,9 +3,9 @@ export function uid(prefix = 'id') {
 }
 
 export function formatDate(iso) {
-  if (!iso) return 'â€”'
+  if (!iso) return '—'
   const d = new Date(iso)
-  if (Number.isNaN(d.getTime())) return 'â€”'
+  if (Number.isNaN(d.getTime())) return '—'
   return d.toLocaleDateString(undefined, {
     month: 'short',
     day: 'numeric',
@@ -14,9 +14,9 @@ export function formatDate(iso) {
 }
 
 export function formatDateTime(iso) {
-  if (!iso) return 'â€”'
+  if (!iso) return '—'
   const d = new Date(iso)
-  if (Number.isNaN(d.getTime())) return 'â€”'
+  if (Number.isNaN(d.getTime())) return '—'
   return d.toLocaleString(undefined, {
     month: 'short',
     day: 'numeric',
@@ -27,7 +27,7 @@ export function formatDateTime(iso) {
 }
 
 export function timeAgo(iso) {
-  if (!iso) return 'â€”'
+  if (!iso) return '—'
   const diff = Date.now() - new Date(iso).getTime()
   const mins = Math.floor(diff / 60000)
   if (mins < 1) return 'just now'

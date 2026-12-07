@@ -21,6 +21,9 @@ export function AuthProvider({ children }) {
         u.password === password,
     )
     if (!match) return { ok: false, error: 'Invalid email or password.' }
+    if (match.status === 'inactive') {
+      return { ok: false, error: 'This account has been deactivated. Contact the administrator.' }
+    }
     setSession({ id: match.id })
     notifyBrowser('Welcome to Back2You', `Signed in as ${match.name}`)
     return { ok: true, user: match }
@@ -60,11 +63,57 @@ export function AuthProvider({ children }) {
     setUsers((prev) => prev.map((u) => (u.id === id ? { ...u, ...patch } : u)))
   }
 
+  /** Admin: create an account without signing the current session into it. */
+  function addUser(data) {
+    const email = String(data.email || '').trim().toLowerCase()
+    if (!data.name?.trim() || !email) return { ok: false, error: 'Name and email are required.' }
+    if (users.some((u) => u.email.toLowerCase() === email)) {
+      return { ok: false, error: 'Email is already registered.' }
+    }
+    if (data.studentId && users.some((u) => u.studentId === String(data.studentId).trim())) {
+      return { ok: false, error: 'Student ID is already registered.' }
+    }
+    const id = Math.max(0, ...users.map((u) => u.id)) + 1
+    const newUser = {
+      id,
+      role: data.role === 'admin' ? 'admin' : 'student',
+      name: data.name.trim(),
+      email,
+      password: data.password || 'student123',
+      status: 'active',
+      studentId: String(data.studentId || '').trim(),
+      course: String(data.course || '').trim(),
+      contact: String(data.contact || '').trim(),
+    }
+    setUsers((prev) => [...prev, newUser])
+    return { ok: true, user: newUser }
+  }
+
+  /** Admin: remove an account (never the signed-in account). */
+  function removeUser(id) {
+    if (session?.id === id) {
+      return { ok: false, error: 'You cannot delete the account you are signed in with.' }
+    }
+    setUsers((prev) => prev.filter((u) => u.id !== id))
+    return { ok: true }
+  }
+
   function resetUsers(freshUsers) {
     setUsers(freshUsers)
   }
 
-  const value = { user, users, session, login, register, logout, updateUser, resetUsers }
+  const value = {
+    user,
+    users,
+    session,
+    login,
+    register,
+    logout,
+    updateUser,
+    addUser,
+    removeUser,
+    resetUsers,
+  }
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }
 

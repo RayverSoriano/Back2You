@@ -14,6 +14,7 @@ const KEYS = [
   'Back2You_flags',
   'Back2You_notifications',
   'Back2You_listingReports',
+  'Back2You_problemReports',
   'Back2You_session',
 ]
 

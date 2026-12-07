@@ -49,7 +49,7 @@ export function ToastViewport() {
           className={`${styles[t.type] || styles.info} flex items-start justify-between gap-3 rounded-xl px-4 py-3 text-left text-sm font-medium text-white shadow-lg`}
         >
           <span>{t.message}</span>
-          <span className="text-white/70">âœ•</span>
+          <span className="text-white/70">✕</span>
         </button>
       ))}
     </div>

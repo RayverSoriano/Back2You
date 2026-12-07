@@ -4,7 +4,7 @@ import { useAuth } from '../../context/AuthContext'
 import Sidebar from './Sidebar'
 import TopBar from './TopBar'
 
-export default function AppLayout({ brand, links }) {
+export default function AppLayout({ brand, links, variant = 'light' }) {
   const { user, logout } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
@@ -17,6 +17,11 @@ export default function AppLayout({ brand, links }) {
     .slice(0, 2)
     .join('')
     .toUpperCase()
+
+  const subtitle =
+    user?.role === 'admin'
+      ? user?.email
+      : `Student${user?.course ? ` · ${user.course.replace(/^(BS|AB) /, '')}` : ''}`
 
   // Close the drawer whenever the route changes (adjust state during render).
   if (lastPath !== location.pathname) {
@@ -38,11 +43,12 @@ export default function AppLayout({ brand, links }) {
   }
 
   return (
-    <div className="flex min-h-svh bg-canvas">
+    <div className="flex min-h-svh bg-mist">
       <Sidebar
         brand={brand}
         links={links}
-        user={{ name: user?.name, email: user?.email, initials }}
+        variant={variant}
+        user={{ name: user?.name, email: user?.email, initials, subtitle }}
         onLogout={handleLogout}
         open={menuOpen}
         onClose={() => setMenuOpen(false)}
@@ -59,7 +65,7 @@ export default function AppLayout({ brand, links }) {
 
       <div className="flex min-w-0 flex-1 flex-col">
         <TopBar onMenuClick={() => setMenuOpen(true)} />
-        <main className="flex-1 p-4 sm:p-6 lg:p-8">
+        <main className="flex-1 px-4 pb-10 pt-4 sm:px-6 sm:pt-5 lg:px-8 lg:pt-6">
           <Outlet />
         </main>
       </div>
