@@ -33,6 +33,12 @@
 /* Auth sizing */
 .sp-auth {
   max-width: 820px;
+  --sp-height: 680px;
+  border: 1px solid rgba(227, 233, 244, 0.9);
+  box-shadow: 0 32px 80px -32px rgba(11, 35, 71, 0.38);
+}
+
+.sp-card[data-side='right'].sp-auth {
   --sp-height: 780px;
 }
 

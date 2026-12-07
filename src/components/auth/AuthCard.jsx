@@ -5,12 +5,12 @@ import {
   Lock,
   Eye,
   EyeOff,
-  LogIn,
   User,
   IdCard,
   GraduationCap,
   Phone,
   UserPlus,
+  ShieldCheck,
 } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
 import { useToast } from '../../context/ToastContext'
@@ -59,6 +59,15 @@ function Logo({ light = false, size = 'md' }) {
   )
 }
 
+function SecurityNote({ light = false }) {
+  return (
+    <div className={`flex items-center justify-center gap-2 text-[11px] ${light ? 'text-white/55' : 'text-muted'}`}>
+      <ShieldCheck size={14} className={light ? 'text-amber-400' : 'text-primary-600'} />
+      <span>Protected campus access</span>
+    </div>
+  )
+}
+
 export default function AuthCard() {
   const { login, register } = useAuth()
   const { push } = useToast()
@@ -93,20 +102,25 @@ export default function AuthCard() {
   }
 
   return (
-    <div className="flex min-h-svh items-center justify-center bg-canvas px-4 py-10">
+    <div className="relative flex min-h-svh items-center justify-center overflow-hidden bg-canvas px-4 py-10">
+      <div className="pointer-events-none absolute -left-32 -top-32 h-80 w-80 rounded-full bg-primary-200/50 blur-3xl" />
+      <div className="pointer-events-none absolute -bottom-40 -right-32 h-96 w-96 rounded-full bg-primary-100/70 blur-3xl" />
       <Slider
         className="sp-auth"
         side={side}
         onSideChange={setSide}
         left={() => (
           <div className="span-inner">
-            <div className="mb-6">
+            <div className="mb-5">
               <Logo />
             </div>
-            <h1 className="text-[24px] font-bold tracking-tight text-ink">Welcome back</h1>
-            <p className="mt-1 text-[13px] text-muted">Sign in with your campus account to continue.</p>
+            <div className="mb-6">
+              <p className="mb-2 text-[10px] font-bold tracking-[0.22em] text-primary-600 uppercase">Student sign in</p>
+              <h1 className="text-[28px] font-extrabold leading-tight tracking-tight text-ink">Welcome back</h1>
+              <p className="mt-1.5 text-[13px] text-muted">Sign in with your campus account to continue.</p>
+            </div>
 
-            <form onSubmit={submitSignin} className="mt-7 space-y-4">
+            <form onSubmit={submitSignin} className="space-y-4">
               {signinError && <div className={errorBox}>{signinError}</div>}
 
               <label className="block">
@@ -151,8 +165,8 @@ export default function AuthCard() {
                 </div>
               </label>
 
-              <button type="submit" className={`${btnPrimary} mt-1`}>
-                <LogIn size={16} /> Sign in
+              <button type="submit" className={`${btnPrimary} relative mt-1`}>
+                <span>Sign in</span>
               </button>
 
               <button
@@ -164,27 +178,31 @@ export default function AuthCard() {
               </button>
             </form>
 
-            <div className="mt-6 rounded-xl border border-line bg-white/60 px-4 py-3">
-              <p className="text-[11px] font-semibold tracking-wide text-muted uppercase">Demo accounts</p>
-              <div className="mt-2 grid grid-cols-1 gap-2 text-[11.5px] text-muted min-[420px]:grid-cols-2">
+            <div className="mt-5 rounded-2xl border border-line bg-[#fafbff] px-4 py-3.5">
+              <div className="flex items-center justify-between">
+                <p className="text-[10px] font-bold tracking-[0.16em] text-muted uppercase">Try a demo account</p>
+                <span className="rounded-full bg-primary-50 px-2 py-1 text-[9px] font-bold text-primary-700">AUTO-FILL</span>
+              </div>
+              <div className="mt-2.5 grid grid-cols-1 gap-2 text-[11.5px] text-muted min-[420px]:grid-cols-2">
                 <button
                   type="button"
                   onClick={() => { setSignin({ email: 'a.morgan@northbridge.edu', password: 'student123' }); setSigninError('') }}
-                  className="min-w-0 rounded-lg border border-line bg-white px-2.5 py-2 text-left transition hover:border-primary-300 hover:bg-primary-50"
+                  className="min-w-0 rounded-xl border border-line bg-white px-3 py-2.5 text-left transition hover:-translate-y-0.5 hover:border-primary-300 hover:shadow-sm"
                 >
-                  <span className="block font-bold text-ink">Student</span>
-                  <span className="block truncate">a.morgan@northbridge.edu</span>
+                  <span className="block text-[10px] font-bold tracking-wide text-primary-600 uppercase">Student</span>
+                  <span className="mt-0.5 block truncate text-[10.5px]">a.morgan@northbridge.edu</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => { setSignin({ email: 'maya.ortiz@campus.edu', password: 'admin123' }); setSigninError('') }}
-                  className="min-w-0 rounded-lg border border-line bg-white px-2.5 py-2 text-left transition hover:border-primary-300 hover:bg-primary-50"
+                  className="min-w-0 rounded-xl border border-line bg-white px-3 py-2.5 text-left transition hover:-translate-y-0.5 hover:border-primary-300 hover:shadow-sm"
                 >
-                  <span className="block font-bold text-ink">Admin</span>
-                  <span className="block truncate">maya.ortiz@campus.edu</span>
+                  <span className="block text-[10px] font-bold tracking-wide text-navy-700 uppercase">Admin</span>
+                  <span className="mt-0.5 block truncate text-[10.5px]">maya.ortiz@campus.edu</span>
                 </button>
               </div>
             </div>
+            <div className="mt-4"><SecurityNote /></div>
           </div>
         )}
         right={() => (
